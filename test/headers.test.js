@@ -224,6 +224,47 @@ test('s-maxage is optional with public header', async (t) => {
   t.assert.strictEqual(response.headers['cache-control'], 'public, max-age=300')
 })
 
+test('sets max-age=0 when expiresIn is 0', async (t) => {
+  t.plan(1)
+
+  const fastify = Fastify()
+  await fastify.register(plugin, {
+    privacy: plugin.privacy.PRIVATE,
+    expiresIn: 0
+  })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send({ hello: 'world' })
+  })
+
+  const response = await fastify.inject({
+    method: 'GET',
+    path: '/'
+  })
+  t.assert.strictEqual(response.headers['cache-control'], 'private, max-age=0')
+})
+
+test('sets s-maxage=0 when serverExpiresIn is 0', async (t) => {
+  t.plan(1)
+
+  const fastify = Fastify()
+  await fastify.register(plugin, {
+    privacy: plugin.privacy.PUBLIC,
+    expiresIn: 300,
+    serverExpiresIn: 0
+  })
+
+  fastify.get('/', (_req, reply) => {
+    reply.send({ hello: 'world' })
+  })
+
+  const response = await fastify.inject({
+    method: 'GET',
+    path: '/'
+  })
+  t.assert.strictEqual(response.headers['cache-control'], 'public, max-age=300, s-maxage=0')
+})
+
 test('sets no-store with max-age header', async (t) => {
   t.plan(2)
 

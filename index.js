@@ -62,11 +62,11 @@ function fastifyCaching (instance, options, next) {
   if (_options.privacy) {
     // https://datatracker.ietf.org/doc/html/rfc2616#section-14.9.4
     let value = _options.privacy
-    if (_options.privacy.toLowerCase() !== 'no-cache' && _options.expiresIn) {
+    if (_options.privacy.toLowerCase() !== 'no-cache' && (_options.expiresIn || _options.expiresIn === 0)) {
       value = `${_options.privacy}, max-age=${_options.expiresIn}`
     }
 
-    if (_options.privacy !== undefined && _options.privacy.toLowerCase() === 'public' && _options.serverExpiresIn) {
+    if (_options.privacy !== undefined && _options.privacy.toLowerCase() === 'public' && (_options.serverExpiresIn || _options.serverExpiresIn === 0)) {
       value += `, s-maxage=${_options.serverExpiresIn}`
     }
 
